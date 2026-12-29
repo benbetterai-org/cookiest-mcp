@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cookiest": {
+      "type": "http",
+      "url": "https://cookiestapi.com/api/mcp"
+    }
+  }
+}

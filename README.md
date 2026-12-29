@@ -7,9 +7,10 @@ Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gift
 Cookiest is independent and not affiliated with Crumbl.
 
 - Website: https://cookiestapi.com
-- MCP endpoint: `https://cookiestapi.com/api/mcp` (Streamable HTTP)
+- MCP endpoint: `https://cookiestapi.com/api/mcp` (Streamable HTTP + MCP Apps `ui://cookiest/app.html`)
 - REST base URL: `https://cookiestapi.com/api/v1`
-- Auth: **MCP OAuth 2.1** (RFC 9728, RFC 8414, RFC 7591 Dynamic Client Registration, PKCE `S256`, RFC 8707 resource binding) or optional `Authorization: Bearer <COOKIEST_API_KEY>`
+- Auth: **MCP OAuth 2.1** (RFC 9728, RFC 8414, SEP-991 CIMD, RFC 7591 Dynamic Client Registration, PKCE `S256`, RFC 8707 resource binding) or optional `Authorization: Bearer <COOKIEST_API_KEY>`
+- Claude Plugin bundle: [`plugins/cookiest/`](./plugins/cookiest/) (`.mcp.json` + `send-cookies` and `gift-list` skills)
 
 ## Pricing
 
@@ -96,7 +97,7 @@ The same Bearer key works for REST requests to `https://cookiestapi.com/api/v1`.
 
 | Scope | Grants access to |
 | --- | --- |
-| `quotes:read` | `check_coverage`, `get_weekly_menu`, `get_quote` (required base scope) |
+| `quotes:read` | `check_coverage`, `get_weekly_menu`, `get_quote`, `review_order` (required base scope) |
 | `orders:write` | `send_cookies`, `get_order_status`, `request_order_support`, `get_card_update_link` |
 | `orders:read` | `get_order_status`, `list_orders` |
 
@@ -106,22 +107,24 @@ Every OAuth grant can be disconnected independently on [https://cookiestapi.com/
 
 | Tool | What it does | Scope | readOnlyHint | destructiveHint |
 | --- | --- | --- | --- | --- |
-| `check_coverage` | Checks whether a local Crumbl store delivers to a US ZIP or street address, with nearest store name and estimated fee. Same inputs as public `GET /api/v1/coverage`. | `quotes:read` | true | false |
-| `get_weekly_menu` | On-demand lookup of the nearest Crumbl store's live weekly and classic flavors, including `image_url`, `description`, `extra_cents`, and `sold_out`. Same inputs as `GET /api/v1/menu`. | `quotes:read` | true | false |
-| `get_quote` | Checks delivery and returns a free quote, itemized price breakdown, and hold ceiling. Supports optional per-pack `flavors`. Same inputs as `POST /api/v1/quotes`. | `quotes:read` | true | false |
-| `send_cookies` | Places a hold on the saved card and creates an order. Charges a real card. Supports optional per-pack `flavors` (defaults to curated weekly mix). Same inputs as `POST /api/v1/orders`, plus optional `idempotency_key`. | `orders:write` | false | true |
-| `get_order_status` | Returns order status, a friendly `status_message`, and totals for one order ID. Problem orders include `next_action`. | `orders:read` or `orders:write` | true | false |
-| `list_orders` | Lists this account's orders, newest first. Optional `limit`, default 20, max 50. | `orders:read` | true | false |
-| `request_order_support` | Emails support about one order. Same rules as `POST /api/v1/orders/{id}/support`. | `orders:write` | false | false |
-| `get_card_update_link` | Mints a Stripe Checkout URL so a human can save or replace the card. | `orders:write` | false | false |
+| `check_coverage` | Checks whether a local Crumbl store delivers to a US ZIP or street address, with nearest store name and estimated fee. | `quotes:read` | true | false |
+| `get_weekly_menu` | Returns the weekly flavor lineup for one store and renders an interactive flavor carousel in MCP Apps hosts. | `quotes:read` | true | false |
+| `get_quote` | Returns deliverability, address validation, itemized price estimates, and hold ceiling, plus an inline quote card. | `quotes:read` | true | false |
+| `review_order` | Validates recipient, address, items, delivery date, and box note and renders an inline confirmation card with no card hold. | `quotes:read` | true | false |
+| `send_cookies` | Places a hold on the saved card for up to `max_total_cents` and creates an order. Supports `idempotency_key` and `approved_max_total_cents`. | `orders:write` | false | true |
+| `get_order_status` | Returns order status, `status_message`, totals, and `next_action`, plus an inline status card. | `orders:read` or `orders:write` | true | false |
+| `list_orders` | Lists this account's orders, newest first. Optional `limit` (1 to 50) and `compact` flag. | `orders:read` | true | false |
+| `request_order_support` | Emails support about one order on this account. | `orders:write` | false | false |
+| `get_card_update_link` | Mints a card setup URL (`{ url, account_url }`) so the account owner can save or replace their card. | `orders:write` | false | false |
 
 `send_cookies` places a real card hold. Pass a unique `idempotency_key` and reuse it on retries with the same payload so a retry does not create a second order or hold.
 
 A person approves every order before it is placed with Crumbl. Poll `get_order_status` while the status is `processing`, and stop on `placed`, `failed`, or `cancelled`. While an order is `processing`, `status_message` reads "Confirmed, being prepared", and the sender gets one confirmation email. Only the card hold is in place until the order is placed.
 
-## Registry manifest
+## Registry manifest & Claude plugin
 
-[`server.json`](./server.json) is the Official MCP Registry manifest for `com.cookiestapi/cookiest` (v1.1.0). It points at the remote Streamable HTTP endpoint `https://cookiestapi.com/api/mcp` with OAuth 2.1 auto-discovery.
+- [`server.json`](./server.json) is the Official MCP Registry manifest for `com.cookiestapi/cookiest` (v1.2.0). It points at `https://cookiestapi.com/api/mcp` with OAuth 2.1 auto-discovery.
+- [`plugins/cookiest/`](./plugins/cookiest/) is the Claude plugin bundle containing `.claude-plugin/plugin.json`, `.mcp.json`, and the `send-cookies` and `gift-list` skills.
 
 ## Links
 

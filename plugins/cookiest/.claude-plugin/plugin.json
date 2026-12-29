@@ -1,0 +1,13 @@
+{
+  "name": "cookiest",
+  "displayName": "Cookiest",
+  "version": "1.2.0",
+  "description": "Quote, review, and send local US Crumbl cookie deliveries with optional printed box notes through Cookiest.",
+  "icon": "assets/icon.png",
+  "privacyPolicyUrl": "https://cookiestapi.com/privacy",
+  "author": {
+    "name": "benbetter ai, LLC",
+    "url": "https://cookiestapi.com"
+  },
+  "license": "MIT"
+}

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.cookiestapi/cookiest",
   "title": "Cookiest",
-  "description": "Local delivery from the nearest Crumbl store, same-day or scheduled Mon through Sat, no markup. Supports MCP OAuth 2.1 and Bearer API keys.",
-  "version": "1.1.0",
+  "description": "Local delivery from the nearest Crumbl store, same-day or scheduled Mon through Sat, with interactive MCP Apps UI cards and OAuth 2.1 (PKCE, CIMD, DCR).",
+  "version": "1.2.0",
   "websiteUrl": "https://cookiestapi.com",
   "repository": {
     "url": "https://github.com/benbetterai-org/cookiest-mcp",
