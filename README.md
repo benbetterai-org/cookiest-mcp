@@ -1,6 +1,8 @@
 # Cookiest MCP
 
-Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gifting. Connect Claude, Cursor, or any Streamable HTTP MCP client and send warm Crumbl cookie boxes nationwide.
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/benbetterai-org/cookiest-mcp)
+
+Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gifting. Connect Claude, Cursor, or any Streamable HTTP MCP client and send warm Crumbl cookie boxes nationwide, same-day or scheduled ahead (Monday through Saturday).
 
 Cookiest is independent and not affiliated with Crumbl.
 
@@ -11,9 +13,11 @@ Cookiest is independent and not affiliated with Crumbl.
 
 ## Pricing
 
-During beta, pricing is 100% pass-through. You pay Crumbl's exact total: cookies, Crumbl delivery, local tax, and a 15% driver tip. The Cookiest fee is $0.00.
+During beta, pricing is 100% pass-through. You pay Crumbl's exact total: cookies, Crumbl's distance-based delivery fee (typically $5 to $11), local tax, and a 15% driver tip. The Cookiest fee is $0.00.
 
-A free quote returns the price breakdown and `max_total_cents`, the most that can be held on the saved card. Choose packs of 4, 6, or 12. Cookiest picks this week's flavors. The sender picks the delivery day, and a box note can be up to 150 characters.
+A free quote returns every component separately (`lines[].unit_cents`, `delivery_fee_estimate_cents`, `tip_cents`, `service_fee_cents: 0`) plus `max_total_cents`, the most that can be held on the saved card. Choose packs of 4, 6, or 12, pick a same-day or scheduled future delivery date (Monday through Saturday, skipping Sundays), and include an optional box note up to 150 characters.
+
+By default, Cookiest curates a balanced mix of that week's in-stock rotating flavors plus Chocolate Chip so you can send a box in one call. To pick exact cookies, call `get_weekly_menu` (or `GET /api/v1/menu`) to inspect that store's live flavor lineup with cookie photos and descriptions, then pass optional `flavors: [{ name, quantity }]` per pack on `get_quote` and `send_cookies`.
 
 Typical all-in estimates before local tax:
 
@@ -28,7 +32,7 @@ Typical all-in estimates before local tax:
 1. Get an API key at [https://cookiestapi.com](https://cookiestapi.com). Sign in, open your [account](https://cookiestapi.com/account), and create a key. Keys start with `ck_` and are shown once.
 2. Add a card on [https://cookiestapi.com/account](https://cookiestapi.com/account). Orders require a saved payment method.
 3. Connect your MCP client to `https://cookiestapi.com/api/mcp` with `Authorization: Bearer <COOKIEST_API_KEY>`.
-4. Call `get_quote`, then `send_cookies` with an `idempotency_key`, then poll `get_order_status`.
+4. Optionally call `get_weekly_menu` to view a store's live flavors and photos, then call `get_quote`, `send_cookies` with an `idempotency_key`, and poll `get_order_status`.
 
 An AI agent with its own inbox can also self-sign up through the REST API. See [llms.txt](https://cookiestapi.com/llms.txt) for that flow.
 
@@ -106,8 +110,9 @@ The same Bearer key works for REST requests to `https://cookiestapi.com/api/v1`.
 
 | Tool | What it does | readOnlyHint | destructiveHint |
 | --- | --- | --- | --- |
-| `get_quote` | Checks delivery and returns a free quote, price breakdown, and hold ceiling. Same inputs as `POST /api/v1/quotes`. | true | false |
-| `send_cookies` | Places a hold on the saved card and creates an order. Charges a real card. Same inputs as `POST /api/v1/orders`, plus optional `idempotency_key`. | false | true |
+| `get_weekly_menu` | On-demand lookup of the nearest Crumbl store's live weekly and classic flavors, including `image_url`, `description`, `extra_cents`, and `sold_out`. Same inputs as `GET /api/v1/menu`. | true | false |
+| `get_quote` | Checks delivery and returns a free quote, itemized price breakdown, and hold ceiling. Supports optional per-pack `flavors`. Same inputs as `POST /api/v1/quotes`. | true | false |
+| `send_cookies` | Places a hold on the saved card and creates an order. Charges a real card. Supports optional per-pack `flavors` (defaults to curated weekly mix). Same inputs as `POST /api/v1/orders`, plus optional `idempotency_key`. | false | true |
 | `get_order_status` | Returns order status and totals for one order ID. Problem orders include `next_action`. | true | false |
 | `list_orders` | Lists this key's orders, newest first. Optional `limit`, default 20, max 50. | true | false |
 | `request_order_support` | Emails support about one order. Same rules as `POST /api/v1/orders/{id}/support`. | false | false |
@@ -127,6 +132,7 @@ A person approves every order before it is placed with Crumbl. Poll `get_order_s
 - [Docs](https://cookiestapi.com/docs)
 - [llms.txt](https://cookiestapi.com/llms.txt)
 - [OpenAPI](https://cookiestapi.com/openapi.json)
+- [mcpservers.org listing](https://mcpservers.org/servers/benbetterai-org/cookiest-mcp)
 - [Privacy](https://cookiestapi.com/privacy)
 - [Terms](https://cookiestapi.com/terms)
 
