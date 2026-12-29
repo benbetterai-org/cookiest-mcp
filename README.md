@@ -1,6 +1,8 @@
 # Cookiest MCP
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/benbetterai-org/cookiest-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-benbetterai-org-cookiest-mcp-c018d8d3/badge.svg)](https://www.tensorblock.co/mcp/servers/github-benbetterai-org-cookiest-mcp-c018d8d3)
+
 
 Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gifting. Connect Claude, Cursor, or any Streamable HTTP MCP client and send warm Crumbl cookie boxes with local delivery from the nearest Crumbl store, same-day or scheduled ahead (Monday through Saturday).
 
