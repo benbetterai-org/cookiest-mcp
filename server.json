@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.cookiestapi/cookiest",
   "title": "Cookiest",
-  "description": "Send warm Crumbl cookie boxes nationwide for B2B gifting at 100% pass-through pricing.",
-  "version": "1.0.0",
+  "description": "Local delivery from the nearest Crumbl store, same-day or scheduled Mon through Sat, no markup.",
+  "version": "1.0.1",
   "websiteUrl": "https://cookiestapi.com",
   "repository": {
     "url": "https://github.com/benbetterai-org/cookiest-mcp",

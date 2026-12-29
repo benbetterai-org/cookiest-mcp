@@ -2,7 +2,7 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/benbetterai-org/cookiest-mcp)
 
-Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gifting. Connect Claude, Cursor, or any Streamable HTTP MCP client and send warm Crumbl cookie boxes nationwide, same-day or scheduled ahead (Monday through Saturday).
+Cookiest is a Crumbl cookie delivery REST API and remote MCP server for B2B gifting. Connect Claude, Cursor, or any Streamable HTTP MCP client and send warm Crumbl cookie boxes with local delivery from the nearest Crumbl store, same-day or scheduled ahead (Monday through Saturday).
 
 Cookiest is independent and not affiliated with Crumbl.
 
