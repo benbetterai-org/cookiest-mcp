@@ -113,14 +113,14 @@ The same Bearer key works for REST requests to `https://cookiestapi.com/api/v1`.
 | `get_weekly_menu` | On-demand lookup of the nearest Crumbl store's live weekly and classic flavors, including `image_url`, `description`, `extra_cents`, and `sold_out`. Same inputs as `GET /api/v1/menu`. | true | false |
 | `get_quote` | Checks delivery and returns a free quote, itemized price breakdown, and hold ceiling. Supports optional per-pack `flavors`. Same inputs as `POST /api/v1/quotes`. | true | false |
 | `send_cookies` | Places a hold on the saved card and creates an order. Charges a real card. Supports optional per-pack `flavors` (defaults to curated weekly mix). Same inputs as `POST /api/v1/orders`, plus optional `idempotency_key`. | false | true |
-| `get_order_status` | Returns order status and totals for one order ID. Problem orders include `next_action`. | true | false |
+| `get_order_status` | Returns order status, a friendly `status_message`, and totals for one order ID. Problem orders include `next_action`. | true | false |
 | `list_orders` | Lists this key's orders, newest first. Optional `limit`, default 20, max 50. | true | false |
 | `request_order_support` | Emails support about one order. Same rules as `POST /api/v1/orders/{id}/support`. | false | false |
 | `get_card_update_link` | Mints a Stripe Checkout URL so a human can save or replace the card. | false | false |
 
 `send_cookies` places a real card hold. Pass a unique `idempotency_key` and reuse it on retries with the same payload so a retry does not create a second order or hold.
 
-A person approves every order before it is placed with Crumbl. Poll `get_order_status` while the status is `processing`, and stop on `placed`, `failed`, or `cancelled`.
+A person approves every order before it is placed with Crumbl. Poll `get_order_status` while the status is `processing`, and stop on `placed`, `failed`, or `cancelled`. While an order is `processing`, `status_message` reads "Confirmed, being prepared", and the sender gets one confirmation email. Only the card hold is in place until the order is placed.
 
 ## Registry manifest
 
