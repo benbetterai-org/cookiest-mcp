@@ -3,7 +3,7 @@
   "name": "com.cookiestapi/cookiest",
   "title": "Cookiest",
   "description": "Local delivery from the nearest Crumbl store, same-day or scheduled Mon through Sat, with interactive MCP Apps UI cards and OAuth 2.1 (PKCE, CIMD, DCR).",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "websiteUrl": "https://cookiestapi.com",
   "repository": {
     "url": "https://github.com/benbetterai-org/cookiest-mcp",

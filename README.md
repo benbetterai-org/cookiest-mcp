@@ -28,6 +28,13 @@ Typical all-in estimates before local tax:
 | 6-pack | about $37 to $49 |
 | 12-pack | about $60 to $82 |
 
+## Features
+
+- **Coverage checker:** Call `check_coverage`, or the public `GET /api/v1/coverage` endpoint with no API key, to see whether a US ZIP code or street address is in delivery range. It returns the nearest Crumbl store, approximate distance, and estimated delivery fee. Results for a ZIP code alone are marked as likely.
+- **Gift claim links:** When you do not have a recipient's address or phone number, use `create_gift_link` to create a shareable claim URL. The recipient enters a deliverable US address within your budget cap (`max_budget_cents`), and no card hold is placed until they claim. Use `get_gift_link` to check a link or `cancel_gift_link` to cancel an unclaimed one. To look up an office first, `find_work_address` finds a deliverable US work address and phone number and suggests a claim link when the match is uncertain.
+- **[Bulk gifting](https://cookiestapi.com/docs#batch):** Call `quote_batch` to price up to 20 recipients, then `send_cookies_batch` with `confirm: true` after the sender approves. Each recipient becomes a separate order with the same spend caps, wallet, and approval rules as a single order. A recipient that cannot be delivered returns an error for that row without blocking the rest. Track every recipient with `get_batch_status`.
+- **Spend caps and prepaid wallet:** On [your account](https://cookiestapi.com/account), add prepaid credit ($100, $250, $500, or $1000). Orders use prepaid credit first and fall back to the saved card if the balance is low. Set per-order, daily (24 hour), monthly, and approval limits for each API key or OAuth app. `get_wallet_balance` returns the available balance and the active limits.
+
 ## Quickstart (OAuth 2.1, no API key copy-paste)
 
 No credit card is required to connect and run up to 10 free quotes per 24 hours. Save a card on [https://cookiestapi.com/account](https://cookiestapi.com/account) only when you are ready to send cookies.
@@ -97,9 +104,9 @@ The same Bearer key works for REST requests to `https://cookiestapi.com/api/v1`.
 
 | Scope | Grants access to |
 | --- | --- |
-| `quotes:read` | `check_coverage`, `get_weekly_menu`, `get_quote`, `review_order` (required base scope) |
-| `orders:write` | `send_cookies`, `get_order_status`, `request_order_support`, `get_card_update_link` |
-| `orders:read` | `get_order_status`, `list_orders` |
+| `quotes:read` | `check_coverage`, `find_work_address`, `get_weekly_menu`, `get_quote`, `review_order`, `quote_batch`, `get_wallet_balance` (required base scope) |
+| `orders:write` | `send_cookies`, `send_cookies_batch`, `get_order_status`, `get_batch_status`, `request_order_support`, `get_card_update_link`, `create_gift_link`, `get_gift_link`, `cancel_gift_link`, `get_wallet_balance` |
+| `orders:read` | `get_order_status`, `get_batch_status`, `list_orders`, `get_gift_link`, `get_wallet_balance` |
 
 Every OAuth grant can be disconnected independently on [https://cookiestapi.com/account](https://cookiestapi.com/account).
 
@@ -111,11 +118,19 @@ Every OAuth grant can be disconnected independently on [https://cookiestapi.com/
 | `get_weekly_menu` | Returns the weekly flavor lineup for one store and renders an interactive flavor carousel in MCP Apps hosts. | `quotes:read` | true | false |
 | `get_quote` | Returns deliverability, address validation, itemized price estimates, and hold ceiling, plus an inline quote card. | `quotes:read` | true | false |
 | `review_order` | Validates recipient, address, items, delivery date, and box note and renders an inline confirmation card with no card hold. | `quotes:read` | true | false |
+| `quote_batch` | Quotes up to 20 recipients and returns per-recipient quotes, errors, and batch totals. Places no hold. | `quotes:read` | true | false |
 | `send_cookies` | Places a hold on the saved card for up to `max_total_cents` and creates an order. Supports `idempotency_key` and `approved_max_total_cents`. | `orders:write` | false | true |
+| `send_cookies_batch` | Creates up to 20 delivery orders under the same spend caps, wallet, and approval rules as `send_cookies`. Requires `confirm: true` and supports `idempotency_key`. | `orders:write` | false | true |
 | `get_order_status` | Returns order status, `status_message`, totals, and `next_action`, plus an inline status card. | `orders:read` or `orders:write` | true | false |
+| `get_batch_status` | Returns per-recipient order status for a batch, plus the original errors for recipients that could not be ordered. | `orders:read` or `orders:write` | true | false |
 | `list_orders` | Lists this account's orders, newest first. Optional `limit` (1 to 50) and `compact` flag. | `orders:read` | true | false |
 | `request_order_support` | Emails support about one order on this account. | `orders:write` | false | false |
 | `get_card_update_link` | Mints a card setup URL (`{ url, account_url }`) so the account owner can save or replace their card. | `orders:write` | false | false |
+| `create_gift_link` | Creates a shareable gift claim URL for a recipient whose address or phone you do not have. Requires a saved card; places no hold until claimed. | `orders:write` | false | false |
+| `get_gift_link` | Returns a gift link's status (`open`, `claimed`, `expired`, or `cancelled`), budget cap, expiry, and order ID once claimed. | `orders:read` or `orders:write` | true | false |
+| `cancel_gift_link` | Cancels an open, unclaimed gift link so it can no longer be redeemed. | `orders:write` | false | true |
+| `find_work_address` | Finds a deliverable US work address and phone number for a recipient, with a confidence level, and recommends `create_gift_link` when uncertain. | `quotes:read` | true | false |
+| `get_wallet_balance` | Returns the available prepaid wallet balance, recent ledger entries, and active spend limits for this connection. | `quotes:read`, `orders:read`, or `orders:write` | true | false |
 
 `send_cookies` places a real card hold. Pass a unique `idempotency_key` and reuse it on retries with the same payload so a retry does not create a second order or hold.
 
@@ -123,7 +138,7 @@ A person approves every order before it is placed with Crumbl. Poll `get_order_s
 
 ## Registry manifest & Claude plugin
 
-- [`server.json`](./server.json) is the Official MCP Registry manifest for `com.cookiestapi/cookiest` (v1.2.0). It points at `https://cookiestapi.com/api/mcp` with OAuth 2.1 auto-discovery.
+- [`server.json`](./server.json) is the Official MCP Registry manifest for `com.cookiestapi/cookiest` (v1.2.1). It points at `https://cookiestapi.com/api/mcp` with OAuth 2.1 auto-discovery.
 - [`plugins/cookiest/`](./plugins/cookiest/) is the Claude plugin bundle containing `.claude-plugin/plugin.json`, `.mcp.json`, and the `send-cookies` and `gift-list` skills.
 
 ## Links
